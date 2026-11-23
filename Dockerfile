@@ -1,5 +1,8 @@
 # syntax=docker/dockerfile:1
-FROM php:fpm
+# 固定 8.5 系列：PHP 8.6 官方镜像不再内置 pecl（docker-library/php#1654），
+# 且 apcu/imagick/memcached/redis 的稳定版尚未适配 8.6（krakjoe/apcu#634 等）。
+# 待扩展支持 8.6 后再升级。
+FROM php:8.5-fpm
 
 # 调整 www-data 的 UID/GID（与常见宿主机用户匹配）
 RUN <<'EOF'
