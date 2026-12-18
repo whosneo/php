@@ -1,0 +1,12 @@
+#!/bin/sh
+set -e
+# Set PHP's default timezone from the container TZ environment variable at startup.
+if [ -n "${TZ:-}" ]; then
+    case "$TZ" in
+        *[!A-Za-z0-9_+/-]*) ;;
+        *)
+            printf 'date.timezone = %s\n' "$TZ" > /usr/local/etc/php/conf.d/zz-timezone.ini 2>/dev/null || true
+            ;;
+    esac
+fi
+exec docker-php-entrypoint "$@"

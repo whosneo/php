@@ -143,7 +143,7 @@ memory_limit = 256M
 upload_max_filesize = 100M
 post_max_size = 100M
 max_input_vars = 5000
-date.timezone = Asia/Shanghai
+date.timezone = UTC
 INI
 sed -i \
     -e 's/pm.max_children = 5/pm.max_children = 10/g' \
@@ -170,6 +170,16 @@ grep -q '^opcache.interned_strings_buffer = 16$' /usr/local/etc/php/conf.d/99-cu
 grep -q '^opcache.max_accelerated_files = 32768$' /usr/local/etc/php/conf.d/99-custom.ini
 grep -q '^expose_php = Off$' /usr/local/etc/php/conf.d/99-custom.ini
 php-fpm -t
-php -r 'exit((ini_get("date.timezone") === "Asia/Shanghai" && ini_get("memory_limit") === "256M" && ini_get("max_input_vars") === "5000" && ini_get("opcache.enable_cli") === "1" && ini_get("expose_php") === "" && ini_get("opcache.memory_consumption") === "128" && ini_get("opcache.interned_strings_buffer") === "16" && ini_get("opcache.max_accelerated_files") === "32768") ? 0 : 1);'
+php -r 'exit((ini_get("date.timezone") === "UTC" && ini_get("memory_limit") === "256M" && ini_get("max_input_vars") === "5000" && ini_get("opcache.enable_cli") === "1" && ini_get("expose_php") === "" && ini_get("opcache.memory_consumption") === "128" && ini_get("opcache.interned_strings_buffer") === "16" && ini_get("opcache.max_accelerated_files") === "32768") ? 0 : 1);'
 php -r 'exit(opcache_get_status(false) ? 0 : 1);'
 EOF
+
+# Runtime timezone follows container TZ (see wrapper); default ini remains UTC.
+COPY zz-php-entrypoint /usr/local/bin/zz-php-entrypoint
+RUN chmod 755 /usr/local/bin/zz-php-entrypoint
+
+HEALTHCHECK --interval=30s --timeout=10s --start-period=20s --retries=3 \
+    CMD php -r 'exit(@fsockopen("127.0.0.1", 9000) ? 0 : 1);'
+
+ENTRYPOINT ["/usr/local/bin/zz-php-entrypoint"]
+CMD ["php-fpm"]

@@ -9,6 +9,7 @@ on:
       - 'main'
     paths:
       - Dockerfile
+      - zz-php-entrypoint
       - .github/workflows/**
 permissions:
   contents: read
