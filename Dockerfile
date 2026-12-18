@@ -131,13 +131,14 @@ apc.enable_cli = 1
 apc.shm_size = 64M
 opcache.enable = 1
 opcache.enable_cli = 1
-opcache.memory_consumption = 256
-opcache.interned_strings_buffer = 32
-opcache.max_accelerated_files = 65536
+opcache.memory_consumption = 128
+opcache.interned_strings_buffer = 16
+opcache.max_accelerated_files = 32768
 opcache.validate_timestamps = 1
 opcache.revalidate_freq = 2
 realpath_cache_size = 40960
 realpath_cache_ttl = 600
+expose_php = Off
 memory_limit = 256M
 upload_max_filesize = 100M
 post_max_size = 100M
@@ -150,7 +151,7 @@ sed -i \
     -e 's/pm.min_spare_servers = 1/pm.min_spare_servers = 3/g' \
     -e 's/pm.max_spare_servers = 3/pm.max_spare_servers = 6/g' \
     -e 's/;pm.max_requests = 500/pm.max_requests = 500/g' \
-    -e 's/;request_terminate_timeout = 0/request_terminate_timeout = 300s/g' \
+    -e 's/;request_terminate_timeout = 0/request_terminate_timeout = 120s/g' \
     -e 's/;request_slowlog_timeout = 0/request_slowlog_timeout = 5s/g' \
     -e 's|;slowlog = log/$pool.log.slow|slowlog = /proc/self/fd/2|g' \
     -e 's|;pm.status_path = /status|pm.status_path = /status|g' \
@@ -160,11 +161,15 @@ grep -q '^pm.start_servers = 3$' /usr/local/etc/php-fpm.d/www.conf
 grep -q '^pm.min_spare_servers = 3$' /usr/local/etc/php-fpm.d/www.conf
 grep -q '^pm.max_spare_servers = 6$' /usr/local/etc/php-fpm.d/www.conf
 grep -q '^pm.max_requests = 500$' /usr/local/etc/php-fpm.d/www.conf
-grep -q '^request_terminate_timeout = 300s$' /usr/local/etc/php-fpm.d/www.conf
+grep -q '^request_terminate_timeout = 120s$' /usr/local/etc/php-fpm.d/www.conf
 grep -q '^request_slowlog_timeout = 5s$' /usr/local/etc/php-fpm.d/www.conf
 grep -q '^slowlog = /proc/self/fd/2$' /usr/local/etc/php-fpm.d/www.conf
 grep -q '^pm.status_path = /status$' /usr/local/etc/php-fpm.d/www.conf
+grep -q '^opcache.memory_consumption = 128$' /usr/local/etc/php/conf.d/99-custom.ini
+grep -q '^opcache.interned_strings_buffer = 16$' /usr/local/etc/php/conf.d/99-custom.ini
+grep -q '^opcache.max_accelerated_files = 32768$' /usr/local/etc/php/conf.d/99-custom.ini
+grep -q '^expose_php = Off$' /usr/local/etc/php/conf.d/99-custom.ini
 php-fpm -t
-php -r 'exit((ini_get("date.timezone") === "Asia/Shanghai" && ini_get("memory_limit") === "256M" && ini_get("max_input_vars") === "5000" && ini_get("opcache.enable_cli") === "1") ? 0 : 1);'
+php -r 'exit((ini_get("date.timezone") === "Asia/Shanghai" && ini_get("memory_limit") === "256M" && ini_get("max_input_vars") === "5000" && ini_get("opcache.enable_cli") === "1" && ini_get("expose_php") === "" && ini_get("opcache.memory_consumption") === "128" && ini_get("opcache.interned_strings_buffer") === "16" && ini_get("opcache.max_accelerated_files") === "32768") ? 0 : 1);'
 php -r 'exit(opcache_get_status(false) ? 0 : 1);'
 EOF
