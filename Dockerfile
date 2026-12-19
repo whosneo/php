@@ -146,20 +146,20 @@ max_input_vars = 5000
 date.timezone = UTC
 INI
 sed -i \
-    -e 's/pm.max_children = 5/pm.max_children = 10/g' \
-    -e 's/pm.start_servers = 2/pm.start_servers = 3/g' \
-    -e 's/pm.min_spare_servers = 1/pm.min_spare_servers = 3/g' \
-    -e 's/pm.max_spare_servers = 3/pm.max_spare_servers = 6/g' \
+    -e 's/^pm.max_children = .*/pm.max_children = 6/' \
+    -e 's/^pm.start_servers = .*/pm.start_servers = 2/' \
+    -e 's/^pm.min_spare_servers = .*/pm.min_spare_servers = 2/' \
+    -e 's/^pm.max_spare_servers = .*/pm.max_spare_servers = 3/' \
     -e 's/;pm.max_requests = 500/pm.max_requests = 500/g' \
     -e 's/;request_terminate_timeout = 0/request_terminate_timeout = 120s/g' \
     -e 's/;request_slowlog_timeout = 0/request_slowlog_timeout = 5s/g' \
     -e 's|;slowlog = log/$pool.log.slow|slowlog = /proc/self/fd/2|g' \
     -e 's|;pm.status_path = /status|pm.status_path = /status|g' \
     /usr/local/etc/php-fpm.d/www.conf
-grep -q '^pm.max_children = 10$' /usr/local/etc/php-fpm.d/www.conf
-grep -q '^pm.start_servers = 3$' /usr/local/etc/php-fpm.d/www.conf
-grep -q '^pm.min_spare_servers = 3$' /usr/local/etc/php-fpm.d/www.conf
-grep -q '^pm.max_spare_servers = 6$' /usr/local/etc/php-fpm.d/www.conf
+grep -q '^pm.max_children = 6$' /usr/local/etc/php-fpm.d/www.conf
+grep -q '^pm.start_servers = 2$' /usr/local/etc/php-fpm.d/www.conf
+grep -q '^pm.min_spare_servers = 2$' /usr/local/etc/php-fpm.d/www.conf
+grep -q '^pm.max_spare_servers = 3$' /usr/local/etc/php-fpm.d/www.conf
 grep -q '^pm.max_requests = 500$' /usr/local/etc/php-fpm.d/www.conf
 grep -q '^request_terminate_timeout = 120s$' /usr/local/etc/php-fpm.d/www.conf
 grep -q '^request_slowlog_timeout = 5s$' /usr/local/etc/php-fpm.d/www.conf
