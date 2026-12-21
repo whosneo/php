@@ -169,6 +169,16 @@ grep -q '^opcache.memory_consumption = 128$' /usr/local/etc/php/conf.d/99-custom
 grep -q '^opcache.interned_strings_buffer = 16$' /usr/local/etc/php/conf.d/99-custom.ini
 grep -q '^opcache.max_accelerated_files = 32768$' /usr/local/etc/php/conf.d/99-custom.ini
 grep -q '^expose_php = Off$' /usr/local/etc/php/conf.d/99-custom.ini
+
+# Nginx access logs are canonical; disable PHP-FPM's duplicate per-request access log
+# (official docker.conf defaults access.log to /proc/self/fd/2, duplicating every request).
+# Error, warning and slow-request logs remain on stderr (/proc/self/fd/2).
+cat > /usr/local/etc/php-fpm.d/zz-logging.conf <<'CONF'
+[www]
+access.log = /dev/null
+CONF
+grep -q '^access.log = /dev/null$' /usr/local/etc/php-fpm.d/zz-logging.conf
+php-fpm -tt 2>&1 | grep -q 'access.log = /dev/null'
 php-fpm -t
 php -r 'exit((ini_get("date.timezone") === "UTC" && ini_get("memory_limit") === "256M" && ini_get("max_input_vars") === "5000" && ini_get("opcache.enable_cli") === "1" && ini_get("expose_php") === "" && ini_get("opcache.memory_consumption") === "128" && ini_get("opcache.interned_strings_buffer") === "16" && ini_get("opcache.max_accelerated_files") === "32768") ? 0 : 1);'
 php -r 'exit(opcache_get_status(false) ? 0 : 1);'
